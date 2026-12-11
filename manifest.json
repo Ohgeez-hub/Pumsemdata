@@ -3,7 +3,7 @@
   "schema": 1,
   "name": "건설공사 표준품셈",
   "edition": "2026",
-  "version": "2026.12.11",
+  "version": "2026.12.11.2",
   "updated": "2026-12-11",
   "source": {
     "origin": "https://gitlab.aigov.go.kr/archimin/pumsem",
@@ -12,8 +12,8 @@
   "files": [
     {
       "path": "data/pyojunpumsem.json",
-      "sha256": "272c4271325022277cf4e22634662ef8fa81ce42082427ff76bf9a400919ef18",
-      "bytes": 4049885,
+      "sha256": "219f3ae0616d006f47e0b9323c426bab1ca7e62bb8d24fb3fb76611d85067614",
+      "bytes": 4049981,
       "entries": 1096,
       "tables": 2329,
       "divisions": {
