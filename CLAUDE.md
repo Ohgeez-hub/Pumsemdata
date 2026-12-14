@@ -3,6 +3,16 @@
 건설공사 표준품셈(2026년 적용분, 국토교통부 공고) JSON 자료를 **이 저장소에서 직접 관리**한다.
 JS헬퍼 프로그램(옛 이름 적산도우미, PC 경로 `..\JeoksanDoumi`)이 GitHub `Ohgeez-hub/Pumsemdata` (공개, 브랜치 `main`)에서 받아 쓴다.
 
+2026-12-14 부터 **공개 적산 자료를 모으는 저장소**이기도 하다(사용자 결정: 저장소는 이것 하나만 관리).
+- `data/noim/kosis_noim.json` 노임단가(KOSIS), `data/g2b/*.csv` 조달청 공사원가 표준코드(공공데이터포털, 일부 자료),
+  `data/npccs/*.csv` npccs 자료실 매월 「표준공사코드」 전체 엑셀의 순수자원 노무·건설기계(노무 코드는 이것이 기준).
+  npccs 는 로그인 없이 POST: getBbsPostList → getInqryPostInfo(encuafn) → getAtchFileList → downAtchFile (X-Requested-With 헤더 필요).
+- `tools/source_check.py` + `.github/workflows/source_check.yml`: 매월 1일 09:00 KST 자동 확인 → 바뀌면 PR(`auto/source-check`), 실패는 Issue.
+  국토교통부 공지사항(m_69) 제목 '표준품셈' 공고도 확인 → 새 공고면 Issue '새 표준품셈 공고'(알림만). 목록은 `data/notices/pumsem_notices.json`.
+  사용자가 PDF 를 주면 '해마다 새 판 PDF 가 나왔을 때' 절차(pdf_review → 검토 → 반영)로 JSON 변환. 중간 '개정 공고'(예: 2025-07-31)도 온다.
+  KOSIS 키는 GitHub Secrets `KOSIS_API_KEY` 에만. 로컬 실행은 `--key-file ..\DHJeoksanHelper\개인자료\kosis_key.txt`.
+- 이 둘은 manifest·판 번호와 따로 간다(자료갱신.bat 불필요). 회사 자료·물가 단가·EMS7 자료는 절대 넣지 않는다(→ DHJeoksanHelper, GitHub 안 씀).
+
 ## 사용자에 대해
 
 - 한국어. GitHub 는 처음 사용 — GitHub Desktop 으로 Commit·Push 한다. 단계는 쉽게 안내.

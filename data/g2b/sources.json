@@ -1,0 +1,26 @@
+{
+ "세부공종코드": {
+  "page": "https://www.data.go.kr/data/15151273/fileData.do",
+  "file": "조달청_공사원가_세부공종코드_20250911",
+  "modified": "2025-11-05",
+  "rows": 33491
+ },
+ "자원코드": {
+  "page": "https://www.data.go.kr/data/15151393/fileData.do",
+  "file": "조달청_공사원가_자원코드_20250911",
+  "modified": "2025-11-05",
+  "rows": 21195
+ },
+ "세부공종분류코드": {
+  "page": "https://www.data.go.kr/data/15151207/fileData.do",
+  "file": "조달청_공사원가_세부공종분류코드_20250911",
+  "modified": "2025-11-05",
+  "rows": 24179
+ },
+ "표준시장단가": {
+  "page": "https://www.data.go.kr/data/15151298/fileData.do",
+  "file": "조달청_공사원가_표준시장단가_20250804",
+  "modified": "2025-11-05",
+  "rows": 6263
+ }
+}

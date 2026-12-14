@@ -1,0 +1,63 @@
+# 매월 1일 오전 9시(한국 시간)에 공개 적산 자료 새 판을 확인한다 (tools/source_check.py).
+#   KOSIS 노임단가(건설·엔지니어링·측량) → data/noim/,  조달청 공사원가 표준코드 → data/g2b/ (공공데이터포털)
+#   npccs 자료실 「표준공사코드 …일자」 → data/npccs/ (순수자원 노무·건설기계)
+#   국토교통부 공지사항 「… 건설공사 표준품셈 공고」 → 새 공고면 Issue 로 알림만 (품셈 JSON 은 PC 에서 검토 후 반영)
+# 바뀐 것이 있으면 'auto/source-check' 가지에 올리고 Pull Request 를 연다 → GitHub 앱·메일로 알림.
+#   사람이 Pull Request 를 보고 Merge 해야 main 에 들어간다 (먼저 검토하고 적용).
+# 새 자료·새 공고가 없으면 아무 알림도 없다. 확인에 실패한 것(인증키 없음, 사이트 변경 등)이 있으면 Issue 로 알린다.
+# 필요한 설정 (한 번만):
+#   1) Settings → Secrets and variables → Actions → New repository secret: 이름 KOSIS_API_KEY, 값 = KOSIS 인증키
+#   2) Settings → Actions → General → Workflow permissions: 'Allow GitHub Actions to create and approve pull requests' 체크
+#   3) 저장소 위 Watch → All Activity (Issue·Pull Request 알림을 메일·GitHub 앱으로 받기)
+# 손으로 돌리기: Actions 탭 → '공개 자료 새 판 확인' → Run workflow
+name: 공개 자료 새 판 확인
+
+on:
+  schedule:
+    - cron: "0 0 1 * *"        # 매월 1일 00:00 UTC = 09:00 KST
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 엑셀 읽기 도구 설치
+        run: pip install openpyxl
+      - name: 새 판 확인·내려받기
+        id: sc
+        env:
+          KOSIS_API_KEY: ${{ secrets.KOSIS_API_KEY }}
+        run: python tools/source_check.py --report "$RUNNER_TEMP/report.md" --notice "$RUNNER_TEMP/notice.md"
+      - name: Pull Request 열기 (바뀐 것이 있을 때)
+        if: steps.sc.outputs.changed == 'true'
+        uses: peter-evans/create-pull-request@v7
+        with:
+          branch: auto/source-check
+          title: "공개 자료 새 판 (${{ github.run_id }})"
+          commit-message: "공개 자료 새 판 반영 (노임·조달청 코드·품셈 공고 자동 확인)"
+          body-path: ${{ runner.temp }}/report.md
+          add-paths: |
+            data/noim/**
+            data/g2b/**
+            data/npccs/**
+            data/notices/**
+          delete-branch: true
+      - name: 새 표준품셈 공고 알림 (Issue)
+        if: steps.sc.outputs.notice == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh issue create --title "새 표준품셈 공고 ($(date +%Y-%m-%d))" --body-file "$RUNNER_TEMP/notice.md"
+      - name: 확인 실패 알림 (Issue)
+        if: steps.sc.outputs.problems == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh issue create --title "공개 자료 확인 중 문제 ($(date +%Y-%m-%d))" --body-file "$RUNNER_TEMP/report.md"

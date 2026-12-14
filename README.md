@@ -45,12 +45,33 @@ Push 하면 GitHub가 자동으로 형식·검사값을 다시 확인합니다(A
 
 ```
 data/pyojunpumsem.json           표준품셈 자료
+data/noim/kosis_noim.json        노임단가 (KOSIS: 건설·엔지니어링·측량) — data/noim/README.md
+data/g2b/*.csv                   조달청 공사원가 표준코드 (공공데이터포털) — data/g2b/README.md
+data/npccs/*.csv                 조달청 표준공사코드 순수자원 노무·건설기계 (npccs 자료실, 매월) — data/npccs/README.md
+data/notices/pumsem_notices.json 국토교통부 표준품셈 공고 목록 (이미 본 공고 — 새 공고 알림용)
 manifest.json                    판 번호, 날짜, 출처, 파일 검사값(SHA-256)·항목 수, 배포 주소
 CHANGELOG.md                     판별 변경 내역 (자료갱신.bat 이 작성)
 자료갱신.bat                     검사 + 판 번호 + 변경 내역을 한 번에
 tools/pumsem_check.py            검사 도구 (명령: --auto / --update / --diff)
+tools/pdf_review.py              새 판 품셈 PDF ↔ JSON 검토 엑셀
+tools/source_check.py            노임·조달청 코드 새 판 확인·내려받기
 .github/workflows/validate.yml   Push 할 때마다 자동 형식 검사
+.github/workflows/source_check.yml  매월 1일 09:00 노임·조달청 코드 확인 → 바뀌면 Pull Request
 ```
+
+## 노임단가·조달청 코드·품셈 공고 자동 확인 (매월)
+
+GitHub 가 매월 1일 오전 9시에 `tools/source_check.py` 를 돌립니다. PC 가 꺼져 있어도 됩니다.
+- 노임단가(KOSIS)·노임코드(npccs·공공데이터포털)에 새 자료가 있으면 **Pull Request** 가 열리고 GitHub 앱·메일로 알림이 옵니다.
+  내용을 보고 **Merge** 해야 반영됩니다.
+- 국토교통부에 새 **표준품셈 공고**가 올라오면 **Issue** 로 알립니다(알림만). PDF 를 받아 PC 에서 검토 후 JSON 에 반영합니다.
+- 새 자료·새 공고가 없으면 알림이 없습니다.
+- 알림 받기: 저장소 위 **Watch → All Activity**, GitHub 앱 알림 켜기.
+- 확인에 실패하면(인증키 없음, 사이트 변경 등) **Issue** 로 알립니다.
+- 처음 한 번 설정: Settings → Secrets and variables → Actions 에 `KOSIS_API_KEY` 등록,
+  Settings → Actions → General → 'Allow GitHub Actions to create and approve pull requests' 체크.
+- 손으로 돌리기: Actions 탭 → `공개 자료 새 판 확인` → Run workflow.
+- 노임·코드는 `manifest.json`(품셈 판 번호)과 따로 관리합니다. 자료갱신.bat 은 필요 없습니다.
 
 ## 주의
 
